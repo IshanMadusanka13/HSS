@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), Georgia, Cambria, "Times New Roman", serif;
+  --font-display: var(--font-playfair), Georgia, serif;
+}
+
+:root {
+  --bg-desk: #efe9dd;
+  --bg-page: #fdfbf7;
+  --ink-primary: #241e1c;
+  --ink-muted: #6e645c;
+  --accent-crimson: #8c2332;
+  --accent-gold: #c59b43;
+  --border-paper: #e2d9c8;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-desk);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Reader themes (Paper / Sepia / Night) */
+[data-reader-theme="paper"] {
+  --r-desk: #efe9dd;
+  --r-page: #fdfbf7;
+  --r-surface: #f5efe4;
+  --r-ink: #241e1c;
+  --r-muted: #6e645c;
+  --r-accent: #8c2332;
+  --r-accent-fg: #fdfbf7;
+  --r-gold: #c59b43;
+  --r-border: #e2d9c8;
+  --r-spine: rgba(36, 30, 28, 0.08);
+}
+
+[data-reader-theme="sepia"] {
+  --r-desk: #e5d8bf;
+  --r-page: #f6eedb;
+  --r-surface: #ede2ca;
+  --r-ink: #332920;
+  --r-muted: #756554;
+  --r-accent: #9a3b26;
+  --r-accent-fg: #fdf8ee;
+  --r-gold: #b08338;
+  --r-border: #d6c7aa;
+  --r-spine: rgba(51, 41, 32, 0.11);
+}
+
+[data-reader-theme="night"] {
+  --r-desk: #111014;
+  --r-page: #1b191f;
+  --r-surface: #232029;
+  --r-ink: #e7e1d6;
+  --r-muted: #9a9288;
+  --r-accent: #c94a5a;
+  --r-accent-fg: #ffffff;
+  --r-gold: #d4aa56;
+  --r-border: #2d2a33;
+  --r-spine: rgba(0, 0, 0, 0.38);
+}
+
+/* Realistic tactile physical book card */
+.book-cover-3d {
+  position: relative;
+  border-radius: 3px 9px 9px 3px;
+  box-shadow:
+    -3px 4px 10px rgba(36, 30, 28, 0.18),
+    3px 0 0 #f7f2e8,
+    4px 0 0 #d9cfbc,
+    6px 0 0 #f3ede1,
+    7px 1px 0 #cfc3ad,
+    10px 10px 22px rgba(36, 30, 28, 0.16);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-cover-3d::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 14px;
+  z-index: 10;
+  pointer-events: none;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.32) 0%,
+    rgba(255, 255, 255, 0.22) 22%,
+    rgba(0, 0, 0, 0.18) 42%,
+    rgba(255, 255, 255, 0.08) 65%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.book-cover-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  border-radius: 3px 9px 9px 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+@media (hover: hover) {
+  .group:hover .book-cover-3d {
+    transform: translateY(-5px) rotate(-0.6deg);
+    box-shadow:
+      -4px 8px 16px rgba(36, 30, 28, 0.22),
+      3px 0 0 #f7f2e8,
+      4px 0 0 #d9cfbc,
+      6px 0 0 #f3ede1,
+      7px 1px 0 #cfc3ad,
+      14px 18px 30px rgba(36, 30, 28, 0.22);
+  }
+}
+
+.group:active .book-cover-3d {
+  transform: scale(0.98);
+}
+
+/* Subtle wooden/linen bookshelf ledge */
+.shelf-glow {
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(197, 155, 67, 0.12) 0%,
+    rgba(239, 233, 221, 0) 68%
+  );
+}
+
+/* Open book page styling */
+.book-page-canvas {
+  background-color: var(--r-page);
+  color: var(--r-ink);
+  position: relative;
+  box-shadow:
+    inset 10px 0 18px -12px var(--r-spine),
+    0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+@media (min-width: 768px) {
+  .book-page-canvas {
+    border: 1px solid var(--r-border);
+    border-radius: 4px 14px 14px 4px;
+    box-shadow:
+      inset 18px 0 26px -16px var(--r-spine),
+      4px 0 0 var(--r-surface),
+      5px 0 0 var(--r-border),
+      9px 0 0 var(--r-surface),
+      10px 0 0 var(--r-border),
+      0 20px 50px -20px rgba(0, 0, 0, 0.22);
+  }
+}
+
+/* Exact admin whitespace & line-break preservation */
+.story-verbatim {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  font-family: var(--font-serif), Georgia, serif;
+}
