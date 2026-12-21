@@ -45,6 +45,36 @@ export interface Feedback {
   created_at: string;
 }
 
+export interface GalleryAlbum {
+  album_id: string;
+  title: string;
+  media_items_count: number;
+  cover_photo_base_url: string;
+  is_visible: boolean;
+  sort_order: number;
+  last_synced_at: string;
+}
+
+export interface GalleryMediaItem {
+  id: string;
+  filename: string;
+  mimeType: string;
+  baseUrl: string;
+  isVideo: boolean;
+  width: number;
+  height: number;
+  creationTime?: string;
+  description?: string;
+  videoStatus?: string;
+}
+
+export interface GalleryConnectionStatus {
+  connected: boolean;
+  email: string;
+  needsSetup?: boolean;
+  error?: string;
+}
+
 export interface ActionResult<T = void> {
   ok: boolean;
   data?: T;

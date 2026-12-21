@@ -168,3 +168,68 @@ body {
   word-break: break-word;
   font-family: var(--font-serif), Georgia, serif;
 }
+
+/* Artistic Home Page atmospheric layers & animations */
+.hero-tapestry-bg {
+  background-color: #0b0d14;
+  background-image:
+    radial-gradient(ellipse 85% 55% at 50% 8%, rgba(217, 164, 72, 0.24) 0%, rgba(140, 35, 50, 0.14) 42%, rgba(11, 13, 20, 0) 76%),
+    radial-gradient(circle at 12% 72%, rgba(140, 35, 50, 0.18) 0%, rgba(11, 13, 20, 0) 48%),
+    radial-gradient(circle at 88% 64%, rgba(197, 155, 67, 0.13) 0%, rgba(11, 13, 20, 0) 45%);
+}
+
+.parchment-grain {
+  background-image: radial-gradient(rgba(245, 235, 216, 0.06) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+.gold-title-gradient {
+  background: linear-gradient(180deg, #fff7e6 0%, #f1cc80 48%, #c78f34 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.crest-frame-glow {
+  box-shadow:
+    0 0 0 1px rgba(212, 164, 76, 0.45),
+    0 0 42px -6px rgba(217, 164, 72, 0.35),
+    0 24px 60px -18px rgba(0, 0, 0, 0.85);
+}
+
+@keyframes emberDrift {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(-90px) translateX(14px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.ember-dot {
+  animation: emberDrift var(--ember-duration, 7s) ease-in-out var(--ember-delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ember-dot {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+/* Hide scrollbars cleanly for horizontal mobile carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

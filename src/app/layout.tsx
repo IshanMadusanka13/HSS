@@ -28,7 +28,12 @@ export const metadata: Metadata = {
     default: "Holy Shit Squad",
     template: "%s | Holy Shit Squad",
   },
-  description: "Original stories and illustrated books by Holy Shit Squad.",
+  description:
+    "Original story books and curated photo & video chronicles by Holy Shit Squad.",
+  icons: {
+    icon: "/logo.jpg",
+    apple: "/logo.jpg",
+  },
 };
 
 export const viewport: Viewport = {

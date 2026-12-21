@@ -40,6 +40,7 @@ async function revalidateBookPaths(bookId: string) {
     .maybeSingle();
 
   revalidatePath("/");
+  revalidatePath("/books");
   if (book?.slug) {
     revalidatePath(`/book/${book.slug}`);
   }

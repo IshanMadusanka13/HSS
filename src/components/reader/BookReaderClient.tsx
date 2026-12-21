@@ -129,9 +129,9 @@ export function BookReaderClient({
         <div className="mx-auto flex h-13 max-w-3xl items-center justify-between gap-2 px-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-1.5">
             <Link
-              href="/"
+              href="/books"
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--r-ink)] transition hover:bg-[var(--r-surface)] active:scale-95"
-              aria-label="Back to Library"
+              aria-label="Back to Shit Books"
             >
               <ArrowLeft className="h-5 w-5" />
             </Link>
@@ -364,14 +364,14 @@ export function BookReaderClient({
                   </button>
                 ) : (
                   <Link
-                    href="/"
+                    href="/books"
                     className="flex flex-col items-end rounded-xl border border-[var(--r-border)] bg-[var(--r-surface)] px-3.5 py-3 text-right transition active:scale-[0.98]"
                   >
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--r-muted)]">
                       Finished
                     </span>
                     <span className="mt-1 font-[family-name:var(--font-display)] text-sm font-semibold text-[var(--r-ink)]">
-                      Back to Library
+                      Back to Shit Books
                     </span>
                   </Link>
                 )}

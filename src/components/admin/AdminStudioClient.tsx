@@ -11,6 +11,7 @@ import {
   ExternalLink,
   FileText,
   Image as ImageIcon,
+  Images,
   Loader2,
   MessageSquareText,
   Pencil,
@@ -24,18 +25,33 @@ import {
 import { BookFormModal } from "@/components/admin/BookFormModal";
 import { ChapterComposer } from "@/components/admin/ChapterComposer";
 import { FeedbackInbox } from "@/components/admin/FeedbackInbox";
-import type { Book, Chapter, Feedback } from "@/lib/types";
+import { GalleryManager } from "@/components/admin/GalleryManager";
+import type {
+  Book,
+  Chapter,
+  Feedback,
+  GalleryAlbum,
+  GalleryConnectionStatus,
+} from "@/lib/types";
 
 interface AdminStudioClientProps {
   initialBooks: Book[];
   initialChaptersByBook: Record<string, Chapter[]>;
   initialFeedbacks: Feedback[];
+  initialGalleryAlbums: GalleryAlbum[];
+  initialGalleryConnection: GalleryConnectionStatus;
+  initialTab?: "books" | "gallery" | "feedback";
+  galleryBanner?: { type: "success" | "error"; text: string } | null;
 }
 
 export function AdminStudioClient({
   initialBooks,
   initialChaptersByBook,
   initialFeedbacks,
+  initialGalleryAlbums,
+  initialGalleryConnection,
+  initialTab = "books",
+  galleryBanner = null,
 }: AdminStudioClientProps) {
   const [books, setBooks] = useState<Book[]>(initialBooks);
   const [chaptersByBook, setChaptersByBook] = useState<
@@ -43,7 +59,9 @@ export function AdminStudioClient({
   >(initialChaptersByBook);
   const [feedbacks, setFeedbacks] = useState<Feedback[]>(initialFeedbacks);
 
-  const [activeTab, setActiveTab] = useState<"books" | "feedback">("books");
+  const [activeTab, setActiveTab] = useState<"books" | "gallery" | "feedback">(
+    initialTab
+  );
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
   const [editingChapter, setEditingChapter] = useState<
     Chapter | "new" | null
@@ -62,7 +80,7 @@ export function AdminStudioClient({
     setToast(msg);
     setTimeout(() => {
       setToast((curr) => (curr === msg ? null : curr));
-    }, 3000);
+    }, 3200);
   }
 
   function handleBookSaved(saved: Book, isNew: boolean) {
@@ -187,9 +205,15 @@ export function AdminStudioClient({
     <div className="min-h-dvh pb-16">
       {/* Studio Top Bar */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-2 px-4">
-          <div className="min-w-0">
-            <span className="block truncate font-[family-name:var(--font-display)] text-base font-bold text-slate-900">
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-2 px-3 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.jpg"
+              alt="Holy Shit Squad"
+              className="h-8 w-8 shrink-0 rounded-lg border border-slate-200 object-cover"
+            />
+            <span className="hidden truncate font-[family-name:var(--font-display)] text-base font-bold text-slate-900 sm:inline">
               Holy Shit Squad{" "}
               <span className="font-sans text-xs font-medium text-[#8c2332]">
                 Studio
@@ -205,7 +229,7 @@ export function AdminStudioClient({
                   setActiveTab("books");
                   setEditingChapter(null);
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition ${
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 transition ${
                   activeTab === "books"
                     ? "bg-white text-slate-900 shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
@@ -216,17 +240,35 @@ export function AdminStudioClient({
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab("feedback")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition ${
+                onClick={() => {
+                  setActiveTab("gallery");
+                  setEditingChapter(null);
+                }}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 transition ${
+                  activeTab === "gallery"
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Images className="h-3.5 w-3.5" />
+                Gallery
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("feedback");
+                  setEditingChapter(null);
+                }}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 transition ${
                   activeTab === "feedback"
                     ? "bg-white text-slate-900 shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <MessageSquareText className="h-3.5 w-3.5" />
-                Feedback
+                <span className="hidden xs:inline sm:inline">Feedback</span>
                 {feedbacks.length > 0 && (
-                  <span className="rounded-full bg-[#8c2332] px-1.5 py-0.2 text-[10px] text-white">
+                  <span className="rounded-full bg-[#8c2332] px-1.5 text-[10px] text-white">
                     {feedbacks.length}
                   </span>
                 )}
@@ -236,7 +278,7 @@ export function AdminStudioClient({
             <Link
               href="/"
               target="_blank"
-              className="hidden items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 sm:inline-flex"
+              className="hidden items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 md:inline-flex"
             >
               View Site
               <ExternalLink className="h-3 w-3" />
@@ -247,7 +289,14 @@ export function AdminStudioClient({
 
       {/* Main Content */}
       <main className="mx-auto max-w-4xl px-4 py-5">
-        {activeTab === "feedback" ? (
+        {activeTab === "gallery" ? (
+          <GalleryManager
+            initialAlbums={initialGalleryAlbums}
+            initialConnection={initialGalleryConnection}
+            bannerNotice={galleryBanner}
+            onToast={showToast}
+          />
+        ) : activeTab === "feedback" ? (
           <FeedbackInbox
             books={books}
             feedbacks={feedbacks}
@@ -422,7 +471,7 @@ export function AdminStudioClient({
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h1 className="text-lg font-bold text-slate-900">
-                  Story Books ({books.length})
+                  Shit Books ({books.length})
                 </h1>
                 <p className="text-xs text-slate-500">
                   Tap any book to add or edit chapters.
@@ -445,7 +494,7 @@ export function AdminStudioClient({
                   No books yet
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  Create your first story book to display it on the library shelf.
+                  Create your first story book to display it in Shit Books.
                 </p>
                 <button
                   type="button"

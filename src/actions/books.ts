@@ -43,6 +43,7 @@ export async function createBookAction(input: {
     }
 
     revalidatePath("/");
+    revalidatePath("/books");
     revalidatePath("/hss-studio");
 
     return {
@@ -101,6 +102,7 @@ export async function updateBookAction(input: {
     }
 
     revalidatePath("/");
+    revalidatePath("/books");
     revalidatePath(`/book/${data.slug}`);
     revalidatePath("/hss-studio");
 
@@ -157,6 +159,7 @@ export async function deleteBookAction(bookId: string): Promise<ActionResult> {
     await removeStorageUrlsBestEffort(urlsToClean);
 
     revalidatePath("/");
+    revalidatePath("/books");
     if (book?.slug) {
       revalidatePath(`/book/${book.slug}`);
     }
