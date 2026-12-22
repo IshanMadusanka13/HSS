@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Lora, Playfair_Display } from "next/font/google";
+import { SquadAuthProvider } from "@/components/squad/SquadAuthProvider";
 import "./globals.css";
 
 const inter = Inter({
@@ -54,7 +55,7 @@ export default function RootLayout({
       className={`${inter.variable} ${lora.variable} ${playfair.variable}`}
     >
       <body className="min-h-dvh antialiased selection:bg-[#8c2332]/15 selection:text-[#8c2332]">
-        {children}
+        <SquadAuthProvider>{children}</SquadAuthProvider>
       </body>
     </html>
   );

@@ -67,6 +67,33 @@ export interface GalleryMediaItem {
   googlePhotosUrl: string;
 }
 
+export type SquadMemberId = "elder-shit" | "middle-shit" | "younger-shitty";
+
+export interface SquadMember {
+  id: SquadMemberId;
+  name: string;
+  role_label: string;
+  avatar_url: string;
+  default_avatar_url: string;
+  sort_order: number;
+  updated_at?: string;
+}
+
+export type QuoteSpeakerType =
+  | "Elder Shit"
+  | "Middle Shit"
+  | "Younger Shitty"
+  | "Other";
+
+export interface SquadQuote {
+  id: string;
+  quote: string;
+  speaker_type: QuoteSpeakerType;
+  speaker_name: string;
+  added_by: string;
+  created_at: string;
+}
+
 export interface ActionResult<T = void> {
   ok: boolean;
   data?: T;

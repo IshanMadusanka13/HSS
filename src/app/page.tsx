@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Images, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Images, Quote, Sparkles, Users } from "lucide-react";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { getVisibleGalleryAlbums } from "@/lib/google-photos-shared";
 import { getAllBooks } from "@/lib/queries";
+import { getSquadMembers, getSquadQuotes } from "@/lib/squad";
 
 export const dynamic = "force-dynamic";
 
@@ -41,13 +42,19 @@ const EMBERS = [
 ];
 
 export default async function HomePage() {
-  const [booksResult, galleryResult] = await Promise.all([
-    getAllBooks(),
-    getVisibleGalleryAlbums(),
-  ]);
+  const [booksResult, galleryResult, membersResult, quotesResult] =
+    await Promise.all([
+      getAllBooks(),
+      getVisibleGalleryAlbums(),
+      getSquadMembers(),
+      getSquadQuotes(),
+    ]);
 
   const books = booksResult.books;
   const albums = galleryResult.albums;
+  const members = membersResult.members;
+  const quotes = quotesResult.quotes;
+  const latestQuote = quotes[0] ?? null;
   const featuredBooks = books.slice(0, 6);
   const featuredAlbums = albums.slice(0, 6);
 
@@ -321,6 +328,99 @@ export default async function HomePage() {
               </div>
             </Link>
           </div>
+
+          {/* REALM III & IV: SHIT QUOTES & SHIT MEMBERS */}
+          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {/* SHIT QUOTES PORTAL */}
+            <Link
+              href="/quotes"
+              className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#d4a44c]/30 bg-gradient-to-br from-[#191c28] via-[#131620] to-[#0d0f17] p-6 text-[#f5ebd8] shadow-xl transition duration-300 hover:-translate-y-1 hover:border-[#d4a44c]/65 active:scale-[0.99]"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a44c]/35 bg-[#8c2332]/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#f3cf82]">
+                    <Quote className="h-3 w-3" />
+                    Hall of Quotes
+                  </span>
+                  <span className="text-xs font-semibold text-[#a99f91]">
+                    {quotes.length} {quotes.length === 1 ? "Quote" : "Quotes"}
+                  </span>
+                </div>
+
+                <h3 className="mt-4 font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5ebd8]">
+                  Shit Quotes
+                </h3>
+
+                {latestQuote ? (
+                  <div className="mt-3 rounded-2xl border border-[#d4a44c]/20 bg-white/[0.03] p-4">
+                    <p className="line-clamp-2 font-serif text-sm italic leading-relaxed text-[#efe5d3]">
+                      &ldquo;{latestQuote.quote}&rdquo;
+                    </p>
+                    <p className="mt-2 text-xs font-semibold text-[#f3cf82]">
+                      &mdash; {latestQuote.speaker_name}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="mt-2 font-serif text-sm leading-relaxed text-[#bdb2a1]">
+                    Immortalize the funniest, most chaotic things said by the
+                    squad and everyone around us.
+                  </p>
+                )}
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-[#d4a44c]/15 pt-4 text-sm font-bold text-[#f3cf82]">
+                <span>Read &amp; Add Quotes</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </div>
+            </Link>
+
+            {/* SHIT MEMBERS PORTAL */}
+            <Link
+              href="/members"
+              className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#d4a44c]/30 bg-gradient-to-br from-[#191c28] via-[#131620] to-[#0d0f17] p-6 text-[#f5ebd8] shadow-xl transition duration-300 hover:-translate-y-1 hover:border-[#d4a44c]/65 active:scale-[0.99]"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a44c]/35 bg-[#d4a44c]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#f3cf82]">
+                    <Users className="h-3 w-3" />
+                    The Trio
+                  </span>
+                  <span className="text-xs font-semibold text-[#a99f91]">
+                    3 Members
+                  </span>
+                </div>
+
+                <h3 className="mt-4 font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5ebd8]">
+                  Shit Members
+                </h3>
+                <p className="mt-1.5 font-serif text-sm leading-relaxed text-[#bdb2a1]">
+                  Elder Shit, Middle Shit, and Younger Shitty — view squad
+                  portraits and update your own profile pic.
+                </p>
+
+                <div className="mt-4 flex items-center -space-x-2.5">
+                  {members.map((member) => (
+                    <div
+                      key={member.id}
+                      className="h-12 w-12 overflow-hidden rounded-full border-2 border-[#d4a44c]/70 bg-[#141722] shadow-md transition-transform group-hover:scale-105"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={member.avatar_url}
+                        alt={member.name}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-[#d4a44c]/15 pt-4 text-sm font-bold text-[#f3cf82]">
+                <span>Meet the Squad</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </div>
+            </Link>
+          </div>
         </section>
 
         {/* ================================================================
@@ -449,13 +549,21 @@ export default async function HomePage() {
           <p className="mt-1 font-serif text-xs italic text-[#968c7d]">
             Stories written in ink &middot; Memories kept in gold
           </p>
-          <div className="mt-4 flex items-center gap-5 text-xs font-semibold text-[#c5b9a6]">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold text-[#c5b9a6]">
             <Link href="/books" className="hover:text-[#f3cf82]">
               Shit Books
             </Link>
             <span className="text-[#d4a44c]/40">&#10022;</span>
             <Link href="/gallery" className="hover:text-[#f3cf82]">
               Shit Gallery
+            </Link>
+            <span className="text-[#d4a44c]/40">&#10022;</span>
+            <Link href="/quotes" className="hover:text-[#f3cf82]">
+              Shit Quotes
+            </Link>
+            <span className="text-[#d4a44c]/40">&#10022;</span>
+            <Link href="/members" className="hover:text-[#f3cf82]">
+              Shit Members
             </Link>
           </div>
         </div>
