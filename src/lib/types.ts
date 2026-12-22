@@ -48,6 +48,7 @@ export interface Feedback {
 export interface GalleryAlbum {
   album_id: string;
   title: string;
+  share_url: string;
   media_items_count: number;
   cover_photo_base_url: string;
   is_visible: boolean;
@@ -57,22 +58,13 @@ export interface GalleryAlbum {
 
 export interface GalleryMediaItem {
   id: string;
-  filename: string;
-  mimeType: string;
   baseUrl: string;
-  isVideo: boolean;
   width: number;
   height: number;
+  isVideo: boolean;
+  durationMs?: number;
   creationTime?: string;
-  description?: string;
-  videoStatus?: string;
-}
-
-export interface GalleryConnectionStatus {
-  connected: boolean;
-  email: string;
-  needsSetup?: boolean;
-  error?: string;
+  googlePhotosUrl: string;
 }
 
 export interface ActionResult<T = void> {

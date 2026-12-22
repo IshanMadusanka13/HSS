@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Images, Sparkles } from "lucide-react";
 import { SiteNav } from "@/components/layout/SiteNav";
-import { getVisibleGalleryAlbumsLive } from "@/lib/google-photos";
+import { getVisibleGalleryAlbums } from "@/lib/google-photos-shared";
 import { getAllBooks } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +43,7 @@ const EMBERS = [
 export default async function HomePage() {
   const [booksResult, galleryResult] = await Promise.all([
     getAllBooks(),
-    getVisibleGalleryAlbumsLive(),
+    getVisibleGalleryAlbums(),
   ]);
 
   const books = booksResult.books;

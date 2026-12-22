@@ -1,11 +1,11 @@
 import { AdminStudioClient } from "@/components/admin/AdminStudioClient";
-import { getAdminGalleryAlbums } from "@/lib/google-photos";
+import { getAdminGalleryAlbums } from "@/lib/google-photos-shared";
 import { getAllChaptersGroupedForAdmin } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
 interface AdminStudioPageProps {
-  searchParams: Promise<{ tab?: string; google?: string; msg?: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }
 
 export default async function AdminStudioPage({
@@ -31,7 +31,7 @@ export default async function AdminStudioPage({
             </code>{" "}
             and{" "}
             <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs">
-              supabase/ChangeSet01.sql
+              supabase/ChangeSet02.sql
             </code>{" "}
             in your Supabase Dashboard &rarr; SQL Editor.
           </p>
@@ -50,28 +50,15 @@ export default async function AdminStudioPage({
         ? "feedback"
         : "books";
 
-  const galleryBanner =
-    params.google === "connected"
-      ? {
-          type: "success" as const,
-          text: "Google Photos connected and albums synced! Check the albums you want to show in Shit Gallery.",
-        }
-      : params.google === "error"
-        ? {
-            type: "error" as const,
-            text: params.msg || "Could not connect to Google Photos.",
-          }
-        : null;
-
   return (
     <AdminStudioClient
       initialBooks={booksData.books}
       initialChaptersByBook={booksData.chaptersByBook}
       initialFeedbacks={booksData.feedbacks}
       initialGalleryAlbums={galleryData.albums}
-      initialGalleryConnection={galleryData.connection}
+      galleryNeedsSetup={Boolean(galleryData.needsSetup)}
+      gallerySetupError={galleryData.error}
       initialTab={initialTab}
-      galleryBanner={galleryBanner}
     />
   );
 }

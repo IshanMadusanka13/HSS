@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Images } from "lucide-react";
 import { SiteNav } from "@/components/layout/SiteNav";
-import { getVisibleGalleryAlbumsLive } from "@/lib/google-photos";
+import { getVisibleGalleryAlbums } from "@/lib/google-photos-shared";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ShitGalleryPage() {
-  const { albums } = await getVisibleGalleryAlbumsLive();
+  const { albums } = await getVisibleGalleryAlbums();
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#0e1017] pb-20 text-[#f5ebd8] md:pb-0">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AlbumViewerClient } from "@/components/gallery/AlbumViewerClient";
-import { fetchAlbumMediaPage } from "@/lib/google-photos";
+import { fetchSharedGooglePhotosAlbum } from "@/lib/google-photos-shared";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import type { GalleryMediaItem } from "@/lib/types";
 
@@ -16,11 +16,11 @@ async function getVisibleAlbumRecord(rawAlbumId: string) {
   const supabase = getSupabaseAdmin();
   const { data } = await supabase
     .from("gallery_albums")
-    .select("album_id, title, media_items_count, is_visible")
+    .select("album_id, title, share_url, media_items_count, is_visible")
     .eq("album_id", albumId)
     .maybeSingle();
 
-  if (!data || !data.is_visible) return null;
+  if (!data || !data.is_visible || !data.share_url) return null;
   return data;
 }
 
@@ -46,13 +46,13 @@ export default async function GalleryAlbumPage({ params }: AlbumPageProps) {
   }
 
   let items: GalleryMediaItem[] = [];
-  let nextPageToken: string | undefined;
-  let loadError: string | undefined;
+  let totalCount = album.media_items_count;
+  let loadError: string | null = null;
 
   try {
-    const page = await fetchAlbumMediaPage(album.album_id, undefined, 48);
-    items = page.items;
-    nextPageToken = page.nextPageToken;
+    const parsed = await fetchSharedGooglePhotosAlbum(album.share_url);
+    items = parsed.items;
+    totalCount = parsed.totalCount || parsed.items.length;
   } catch (err) {
     loadError =
       err instanceof Error ? err.message : "Could not load album items.";
@@ -60,12 +60,11 @@ export default async function GalleryAlbumPage({ params }: AlbumPageProps) {
 
   return (
     <AlbumViewerClient
-      albumId={album.album_id}
       albumTitle={album.title}
-      totalCount={album.media_items_count}
-      initialItems={items}
-      initialNextPageToken={nextPageToken ?? null}
-      initialError={loadError ?? null}
+      albumShareUrl={album.share_url}
+      totalCount={totalCount}
+      allItems={items}
+      initialError={loadError}
     />
   );
 }

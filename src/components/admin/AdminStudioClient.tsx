@@ -26,22 +26,16 @@ import { BookFormModal } from "@/components/admin/BookFormModal";
 import { ChapterComposer } from "@/components/admin/ChapterComposer";
 import { FeedbackInbox } from "@/components/admin/FeedbackInbox";
 import { GalleryManager } from "@/components/admin/GalleryManager";
-import type {
-  Book,
-  Chapter,
-  Feedback,
-  GalleryAlbum,
-  GalleryConnectionStatus,
-} from "@/lib/types";
+import type { Book, Chapter, Feedback, GalleryAlbum } from "@/lib/types";
 
 interface AdminStudioClientProps {
   initialBooks: Book[];
   initialChaptersByBook: Record<string, Chapter[]>;
   initialFeedbacks: Feedback[];
   initialGalleryAlbums: GalleryAlbum[];
-  initialGalleryConnection: GalleryConnectionStatus;
+  galleryNeedsSetup?: boolean;
+  gallerySetupError?: string;
   initialTab?: "books" | "gallery" | "feedback";
-  galleryBanner?: { type: "success" | "error"; text: string } | null;
 }
 
 export function AdminStudioClient({
@@ -49,9 +43,9 @@ export function AdminStudioClient({
   initialChaptersByBook,
   initialFeedbacks,
   initialGalleryAlbums,
-  initialGalleryConnection,
+  galleryNeedsSetup = false,
+  gallerySetupError,
   initialTab = "books",
-  galleryBanner = null,
 }: AdminStudioClientProps) {
   const [books, setBooks] = useState<Book[]>(initialBooks);
   const [chaptersByBook, setChaptersByBook] = useState<
@@ -292,8 +286,8 @@ export function AdminStudioClient({
         {activeTab === "gallery" ? (
           <GalleryManager
             initialAlbums={initialGalleryAlbums}
-            initialConnection={initialGalleryConnection}
-            bannerNotice={galleryBanner}
+            needsSetup={galleryNeedsSetup}
+            setupError={gallerySetupError}
             onToast={showToast}
           />
         ) : activeTab === "feedback" ? (

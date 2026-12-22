@@ -3,48 +3,55 @@
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
-  CheckCircle2,
+  ArrowDown,
+  ArrowUp,
+  ExternalLink,
   Images,
   Link2,
   Loader2,
+  Plus,
   RefreshCw,
   Save,
   Search,
-  Unlink,
+  Trash2,
 } from "lucide-react";
 import {
-  disconnectGooglePhotosAction,
+  addSharedAlbumAction,
+  deleteSharedAlbumAction,
+  refreshSharedAlbumAction,
+  reorderGalleryAlbumsAction,
   saveAlbumVisibilityAction,
-  syncGoogleAlbumsAction,
 } from "@/actions/gallery";
-import type { GalleryAlbum, GalleryConnectionStatus } from "@/lib/types";
+import type { GalleryAlbum } from "@/lib/types";
 
 interface GalleryManagerProps {
   initialAlbums: GalleryAlbum[];
-  initialConnection: GalleryConnectionStatus;
-  bannerNotice?: { type: "success" | "error"; text: string } | null;
+  needsSetup?: boolean;
+  setupError?: string;
   onToast: (msg: string) => void;
 }
 
 export function GalleryManager({
   initialAlbums,
-  initialConnection,
-  bannerNotice,
+  needsSetup = false,
+  setupError,
   onToast,
 }: GalleryManagerProps) {
   const [albums, setAlbums] = useState<GalleryAlbum[]>(initialAlbums);
-  const [connection, setConnection] =
-    useState<GalleryConnectionStatus>(initialConnection);
   const [checkedIds, setCheckedIds] = useState<Set<string>>(
-    () => new Set(initialAlbums.filter((a) => a.is_visible).map((a) => a.album_id))
+    () =>
+      new Set(initialAlbums.filter((a) => a.is_visible).map((a) => a.album_id))
   );
-  const [search, setSearch] = useState("");
-  const [syncing, setSyncing] = useState(false);
+
+  const [shareUrl, setShareUrl] = useState("");
+  const [customTitle, setCustomTitle] = useState("");
+  const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [disconnecting, setDisconnecting] = useState(false);
-  const [error, setError] = useState<string | null>(
-    bannerNotice?.type === "error" ? bannerNotice.text : null
-  );
+  const [refreshingId, setRefreshingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [reordering, setReordering] = useState(false);
+  const [search, setSearch] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   const hasUnsavedChanges = useMemo(() => {
     for (const album of albums) {
@@ -72,31 +79,105 @@ export function GalleryManager({
     });
   }
 
-  function selectAll() {
-    setCheckedIds(new Set(albums.map((a) => a.album_id)));
-  }
-
-  function deselectAll() {
-    setCheckedIds(new Set());
-  }
-
-  async function handleSync() {
+  async function handleAddAlbum(e: React.FormEvent) {
+    e.preventDefault();
     setError(null);
-    setSyncing(true);
+
+    if (!shareUrl.trim()) {
+      setError("Please paste a Google Photos shared album link.");
+      return;
+    }
+
+    setAdding(true);
     try {
-      const res = await syncGoogleAlbumsAction();
+      const res = await addSharedAlbumAction({
+        shareUrl,
+        customTitle: customTitle.trim() || undefined,
+      });
+
       if (!res.ok || !res.data) {
-        setError(res.error ?? "Failed to sync albums from Google Photos.");
+        setError(res.error ?? "Could not add album.");
         return;
       }
-      setAlbums(res.data);
-      setCheckedIds(
-        new Set(res.data.filter((a) => a.is_visible).map((a) => a.album_id))
-      );
-      setConnection((prev) => ({ ...prev, connected: true, error: undefined }));
-      onToast(`Synced ${res.data.length} albums from Google Photos`);
+
+      const added = res.data;
+      setAlbums((prev) => {
+        const exists = prev.some((a) => a.album_id === added.album_id);
+        return exists
+          ? prev.map((a) => (a.album_id === added.album_id ? added : a))
+          : [...prev, added];
+      });
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        if (added.is_visible) next.add(added.album_id);
+        return next;
+      });
+      setShareUrl("");
+      setCustomTitle("");
+      onToast(`Added "${added.title}" (${added.media_items_count} items)`);
     } finally {
-      setSyncing(false);
+      setAdding(false);
+    }
+  }
+
+  async function handleRefresh(albumId: string) {
+    setError(null);
+    setRefreshingId(albumId);
+    try {
+      const res = await refreshSharedAlbumAction(albumId);
+      if (!res.ok || !res.data) {
+        setError(res.error ?? "Could not refresh album.");
+        return;
+      }
+      const updated = res.data;
+      setAlbums((prev) =>
+        prev.map((a) => (a.album_id === updated.album_id ? updated : a))
+      );
+      onToast(`Refreshed "${updated.title}"`);
+    } finally {
+      setRefreshingId(null);
+    }
+  }
+
+  async function handleDelete(album: GalleryAlbum) {
+    const ok = window.confirm(
+      `Remove "${album.title}" from Shit Gallery? (Your Google Photos album is untouched.)`
+    );
+    if (!ok) return;
+
+    setDeletingId(album.album_id);
+    setError(null);
+    try {
+      const res = await deleteSharedAlbumAction(album.album_id);
+      if (!res.ok) {
+        setError(res.error ?? "Could not remove album.");
+        return;
+      }
+      setAlbums((prev) => prev.filter((a) => a.album_id !== album.album_id));
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(album.album_id);
+        return next;
+      });
+      onToast("Album removed");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  async function handleReorder(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= albums.length) return;
+    const copy = [...albums];
+    const [moved] = copy.splice(index, 1);
+    copy.splice(target, 0, moved);
+    setAlbums(copy.map((a, idx) => ({ ...a, sort_order: idx })));
+
+    setReordering(true);
+    try {
+      await reorderGalleryAlbumsAction(copy.map((a) => a.album_id));
+    } finally {
+      setReordering(false);
     }
   }
 
@@ -107,54 +188,37 @@ export function GalleryManager({
       const visibleList = Array.from(checkedIds);
       const res = await saveAlbumVisibilityAction(visibleList);
       if (!res.ok) {
-        setError(res.error ?? "Could not save album selection.");
+        setError(res.error ?? "Could not save album visibility.");
         return;
       }
       setAlbums((prev) =>
         prev.map((a) => ({ ...a, is_visible: checkedIds.has(a.album_id) }))
       );
-      onToast(`Saved! ${visibleList.length} albums now visible in Shit Gallery`);
+      onToast(`Saved! ${visibleList.length} albums visible in Shit Gallery`);
     } finally {
       setSaving(false);
     }
   }
 
-  async function handleDisconnect() {
-    const ok = window.confirm(
-      "Disconnect Google Photos? You can reconnect anytime."
-    );
-    if (!ok) return;
-    setDisconnecting(true);
-    try {
-      const res = await disconnectGooglePhotosAction();
-      if (res.ok) {
-        setConnection({ connected: false, email: "" });
-        onToast("Disconnected Google Photos");
-      }
-    } finally {
-      setDisconnecting(false);
-    }
-  }
-
-  if (connection.needsSetup) {
+  if (needsSetup) {
     return (
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-xs">
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
           <div>
             <h2 className="text-base font-semibold text-amber-950">
-              Run ChangeSet01.sql First
+              Run ChangeSet02.sql First
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-amber-900">
-              To enable Shit Gallery and Google Photos album controls, run{" "}
+              Run{" "}
               <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs">
-                supabase/ChangeSet01.sql
+                supabase/ChangeSet02.sql
               </code>{" "}
               in your Supabase Dashboard &rarr; SQL Editor, then refresh this page.
             </p>
-            {connection.error && (
+            {setupError && (
               <p className="mt-2.5 rounded-lg bg-white/80 p-2.5 font-mono text-xs text-red-700 break-words">
-                {connection.error}
+                {setupError}
               </p>
             )}
           </div>
@@ -165,99 +229,70 @@ export function GalleryManager({
 
   return (
     <div className="space-y-4">
-      {/* OAuth redirect success notice */}
-      {bannerNotice?.type === "success" && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-          <span>{bannerNotice.text}</span>
-        </div>
-      )}
-
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
         </div>
       )}
 
-      {/* Google Photos Connection Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-semibold text-slate-900">
-                Google Photos Connection
-              </h2>
-              {connection.connected ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                  <CheckCircle2 className="h-3 w-3" />
-                  Connected
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
-                  <AlertTriangle className="h-3 w-3" />
-                  {connection.error === "GOOGLE_TOKEN_EXPIRED"
-                    ? "Session Expired"
-                    : "Not Connected"}
-                </span>
-              )}
-            </div>
-            <p className="mt-1 text-xs text-slate-500">
-              {connection.connected
-                ? `Connected account: ${connection.email}. Sync albums anytime to fetch new uploads.`
-                : "Connect your Google Photos account once to load your albums. Tokens are saved securely in Supabase."}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a
-              href="/api/google/auth"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#8c2332] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#751d2a]"
-            >
-              <Link2 className="h-3.5 w-3.5" />
-              {connection.connected ? "Reconnect" : "Connect Google Photos"}
-            </a>
-
-            {connection.connected && (
-              <>
-                <button
-                  type="button"
-                  disabled={syncing}
-                  onClick={handleSync}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-                >
-                  {syncing ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <RefreshCw className="h-3.5 w-3.5" />
-                  )}
-                  Sync Albums
-                </button>
-                <button
-                  type="button"
-                  disabled={disconnecting}
-                  onClick={handleDisconnect}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-medium text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                  title="Disconnect Google Photos"
-                >
-                  <Unlink className="h-3.5 w-3.5" />
-                </button>
-              </>
-            )}
-          </div>
+      {/* Add Google Photos Shared Album Card */}
+      <form
+        onSubmit={handleAddAlbum}
+        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+      >
+        <div className="flex items-center gap-2">
+          <Link2 className="h-4 w-4 text-[#8c2332]" />
+          <h2 className="text-base font-semibold text-slate-900">
+            Add Google Photos Album
+          </h2>
         </div>
-      </div>
+        <p className="mt-1 text-xs leading-relaxed text-slate-500">
+          In Google Photos, open any album &rarr; tap <strong>Share</strong>{" "}
+          &rarr; <strong>Create link</strong> and paste it below. Album title,
+          cover, and photos are loaded automatically without re-uploading.
+        </p>
 
-      {/* Album Selection Card */}
+        <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+          <input
+            type="url"
+            value={shareUrl}
+            onChange={(e) => setShareUrl(e.target.value)}
+            placeholder="https://photos.app.goo.gl/..."
+            required
+            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-[#8c2332] focus:ring-2 focus:ring-[#8c2332]/15 sm:col-span-6 sm:text-sm"
+          />
+          <input
+            type="text"
+            value={customTitle}
+            onChange={(e) => setCustomTitle(e.target.value)}
+            placeholder="Custom name (optional — auto-detected)"
+            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-[#8c2332] focus:ring-2 focus:ring-[#8c2332]/15 sm:col-span-4 sm:text-sm"
+          />
+          <button
+            type="submit"
+            disabled={adding}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#8c2332] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#751d2a] disabled:opacity-60 sm:col-span-2"
+          >
+            {adding ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Plus className="h-4 w-4" />
+            )}
+            Add
+          </button>
+        </div>
+      </form>
+
+      {/* Album Visibility Checklist Card */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
         <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-base font-semibold text-slate-900">
-              Albums for Shit Gallery
+              Shit Gallery Albums ({checkedIds.size} of {albums.length} visible)
             </h3>
             <p className="mt-0.5 text-xs text-slate-500">
-              Check the albums you want readers to see ({checkedIds.size} of{" "}
-              {albums.length} selected).
+              Check the albums you want displayed to users, then click Save
+              Selection.
             </p>
           </div>
 
@@ -284,12 +319,10 @@ export function GalleryManager({
           <div className="py-12 text-center">
             <Images className="mx-auto h-9 w-9 text-slate-300" />
             <p className="mt-3 text-sm font-semibold text-slate-700">
-              No Google Photos albums synced yet
+              No albums added yet
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              {connection.connected
-                ? 'Tap "Sync Albums" above to load your Google Photos albums.'
-                : 'Tap "Connect Google Photos" above to authorize access and load your albums.'}
+              Paste your first Google Photos shared album link above to add it.
             </p>
           </div>
         ) : (
@@ -309,14 +342,16 @@ export function GalleryManager({
               <div className="flex items-center gap-2 text-xs font-semibold">
                 <button
                   type="button"
-                  onClick={selectAll}
+                  onClick={() =>
+                    setCheckedIds(new Set(albums.map((a) => a.album_id)))
+                  }
                   className="rounded-lg border border-slate-200 px-3 py-2 text-slate-700 hover:bg-slate-50"
                 >
                   Select All
                 </button>
                 <button
                   type="button"
-                  onClick={deselectAll}
+                  onClick={() => setCheckedIds(new Set())}
                   className="rounded-lg border border-slate-200 px-3 py-2 text-slate-700 hover:bg-slate-50"
                 >
                   Deselect All
@@ -324,62 +359,137 @@ export function GalleryManager({
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {filteredAlbums.map((album) => {
+            <div className="mt-4 space-y-2.5">
+              {filteredAlbums.map((album, idx) => {
                 const isChecked = checkedIds.has(album.album_id);
+                const actualIndex = albums.findIndex(
+                  (a) => a.album_id === album.album_id
+                );
+
                 return (
-                  <label
+                  <div
                     key={album.album_id}
-                    className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${
+                    className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 transition ${
                       isChecked
                         ? "border-[#8c2332]/40 bg-[#8c2332]/[0.04]"
-                        : "border-slate-200 bg-white hover:border-slate-300"
+                        : "border-slate-200 bg-white"
                     }`}
                   >
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => toggleAlbum(album.album_id)}
-                      className="h-5 w-5 shrink-0 cursor-pointer rounded border-slate-300 accent-[#8c2332]"
-                    />
+                    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => toggleAlbum(album.album_id)}
+                        className="h-5 w-5 shrink-0 cursor-pointer rounded border-slate-300 accent-[#8c2332]"
+                      />
 
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
-                      {album.cover_photo_base_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={`${album.cover_photo_base_url}=w160-h160-c`}
-                          alt={album.title}
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-slate-400">
-                          <Images className="h-5 w-5" />
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                        {album.cover_photo_base_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={`${album.cover_photo_base_url}=w160-h160-c`}
+                            alt={album.title}
+                            referrerPolicy="no-referrer"
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-slate-400">
+                            <Images className="h-5 w-5" />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <p className="truncate text-sm font-semibold text-slate-900">
+                            {album.title}
+                          </p>
+                          <span
+                            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              isChecked
+                                ? "bg-[#8c2332]/12 text-[#8c2332]"
+                                : "bg-slate-100 text-slate-500"
+                            }`}
+                          >
+                            {isChecked ? "Visible" : "Hidden"}
+                          </span>
                         </div>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          {album.media_items_count}{" "}
+                          {album.media_items_count === 1 ? "item" : "items"}
+                        </p>
+                      </div>
+                    </label>
+
+                    <div className="flex shrink-0 items-center gap-1">
+                      {!search && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={idx === 0 || reordering}
+                            onClick={() => handleReorder(actualIndex, -1)}
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                            title="Move up"
+                            aria-label="Move album up"
+                          >
+                            <ArrowUp className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === albums.length - 1 || reordering}
+                            onClick={() => handleReorder(actualIndex, 1)}
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                            title="Move down"
+                            aria-label="Move album down"
+                          >
+                            <ArrowDown className="h-4 w-4" />
+                          </button>
+                        </>
                       )}
-                    </div>
 
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-slate-900">
-                        {album.title}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {album.media_items_count}{" "}
-                        {album.media_items_count === 1 ? "item" : "items"}
-                      </p>
-                    </div>
+                      <button
+                        type="button"
+                        disabled={refreshingId === album.album_id}
+                        onClick={() => handleRefresh(album.album_id)}
+                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
+                        title="Refresh cover & item count from Google Photos"
+                        aria-label="Refresh album"
+                      >
+                        {refreshingId === album.album_id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <RefreshCw className="h-4 w-4" />
+                        )}
+                      </button>
 
-                    <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        isChecked
-                          ? "bg-[#8c2332]/12 text-[#8c2332]"
-                          : "bg-slate-100 text-slate-500"
-                      }`}
-                    >
-                      {isChecked ? "Visible" : "Hidden"}
-                    </span>
-                  </label>
+                      <a
+                        href={album.share_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                        title="Open in Google Photos"
+                        aria-label="Open in Google Photos"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+
+                      <button
+                        type="button"
+                        disabled={deletingId === album.album_id}
+                        onClick={() => handleDelete(album)}
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                        title="Remove album"
+                        aria-label="Remove album"
+                      >
+                        {deletingId === album.album_id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
                 );
               })}
             </div>
