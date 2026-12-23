@@ -94,6 +94,49 @@ export interface SquadQuote {
   created_at: string;
 }
 
+export type RpsMove = "rock" | "paper" | "scissors";
+
+export type SotmRoundOutcome = "winner" | "tiebreaker" | "draw";
+
+export interface SotmRoundView {
+  id: string;
+  month_key: string;
+  round_number: number;
+  contenders: SquadMemberId[];
+  status: "active" | "completed";
+  outcome: SotmRoundOutcome | null;
+  winner_id: SquadMemberId | null;
+  advancing_ids: SquadMemberId[];
+  eliminated_ids: SquadMemberId[];
+  /** Contenders who have already submitted a move for this round */
+  submitted_ids: SquadMemberId[];
+  /**
+   * Revealed moves:
+   * - When status === "completed": contains every contender's move.
+   * - When status === "active": contains ONLY the currently logged-in viewer's move (if submitted).
+   */
+  moves: Partial<Record<SquadMemberId, RpsMove>>;
+  completed_at: string | null;
+  created_at: string;
+}
+
+export interface SotmContestView {
+  month_key: string;
+  month_label: string;
+  next_month_label: string;
+  status: "active" | "completed";
+  winner_id: SquadMemberId | null;
+  completed_at: string | null;
+  rounds: SotmRoundView[];
+}
+
+export interface SotmPastWinner {
+  month_key: string;
+  month_label: string;
+  winner_id: SquadMemberId;
+  completed_at: string | null;
+}
+
 export interface ActionResult<T = void> {
   ok: boolean;
   data?: T;

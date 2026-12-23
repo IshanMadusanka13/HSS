@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Home, Images, LogOut, Quote, Users } from "lucide-react";
+import { BookOpen, Crown, Home, Images, LogOut, Quote, Users } from "lucide-react";
 import { useSquadAuth } from "@/components/squad/SquadAuthProvider";
 
 interface SiteNavProps {
@@ -12,11 +12,12 @@ interface SiteNavProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/", label: "Home", mobileLabel: "Home", icon: Home },
-  { href: "/books", label: "Shit Books", mobileLabel: "Books", icon: BookOpen },
-  { href: "/gallery", label: "Shit Gallery", mobileLabel: "Gallery", icon: Images },
-  { href: "/quotes", label: "Shit Quotes", mobileLabel: "Quotes", icon: Quote },
-  { href: "/members", label: "Shit Members", mobileLabel: "Members", icon: Users },
+  { href: "/", label: "Home", compactLabel: "Home", mobileLabel: "Home", icon: Home },
+  { href: "/books", label: "Shit Books", compactLabel: "Books", mobileLabel: "Books", icon: BookOpen },
+  { href: "/gallery", label: "Shit Gallery", compactLabel: "Gallery", mobileLabel: "Gallery", icon: Images },
+  { href: "/quotes", label: "Shit Quotes", compactLabel: "Quotes", mobileLabel: "Quotes", icon: Quote },
+  { href: "/shit-of-the-month", label: "Shit of the Month", compactLabel: "Crown", mobileLabel: "Crown", icon: Crown },
+  { href: "/members", label: "Shit Members", compactLabel: "Members", mobileLabel: "Members", icon: Users },
 ] as const;
 
 export function SiteNav({ variant = "dark" }: SiteNavProps) {
@@ -72,15 +73,15 @@ export function SiteNav({ variant = "dark" }: SiteNavProps) {
           {/* Desktop / Tablet Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center gap-0.5 md:flex lg:gap-1"
           >
-            {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+            {NAV_ITEMS.map(({ href, label, compactLabel, icon: Icon }) => {
               const active = isActive(href);
               return (
                 <Link
                   key={href}
                   href={href}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-semibold tracking-wide transition xl:px-3.5 ${
                     active
                       ? isDark
                         ? "bg-gradient-to-r from-[#8c2332] to-[#a92b3d] text-[#fdfbf7] shadow-sm ring-1 ring-[#d4a44c]/40"
@@ -90,8 +91,9 @@ export function SiteNav({ variant = "dark" }: SiteNavProps) {
                         : "text-[#6e645c] hover:bg-[#f5efe4] hover:text-[#241e1c]"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  {label}
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="xl:hidden">{compactLabel}</span>
+                  <span className="hidden xl:inline">{label}</span>
                 </Link>
               );
             })}
@@ -181,14 +183,14 @@ export function SiteNav({ variant = "dark" }: SiteNavProps) {
         }`}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <div className="mx-auto grid max-w-md grid-cols-5 px-1 py-1.5">
+        <div className="mx-auto grid max-w-md grid-cols-6 px-0.5 py-1.5">
           {NAV_ITEMS.map(({ href, mobileLabel, icon: Icon }) => {
             const active = isActive(href);
             return (
               <Link
                 key={href}
                 href={href}
-                className={`flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold transition active:scale-95 ${
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[9.5px] font-semibold transition active:scale-95 ${
                   active
                     ? isDark
                       ? "bg-[#8c2332]/25 text-[#f3cf82]"
@@ -199,7 +201,7 @@ export function SiteNav({ variant = "dark" }: SiteNavProps) {
                 }`}
               >
                 <Icon
-                  className={`h-[18px] w-[18px] ${
+                  className={`h-[17px] w-[17px] ${
                     active ? "scale-105" : ""
                   }`}
                 />

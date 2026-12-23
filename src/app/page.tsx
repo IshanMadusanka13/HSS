@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Images, Quote, Sparkles, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Crown, Images, Quote, Sparkles, Users } from "lucide-react";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { getVisibleGalleryAlbums } from "@/lib/google-photos-shared";
 import { getAllBooks } from "@/lib/queries";
+import { getCurrentMonthSotmSummary } from "@/lib/sotm";
 import { getSquadMembers, getSquadQuotes } from "@/lib/squad";
 
 export const dynamic = "force-dynamic";
@@ -42,12 +43,13 @@ const EMBERS = [
 ];
 
 export default async function HomePage() {
-  const [booksResult, galleryResult, membersResult, quotesResult] =
+  const [booksResult, galleryResult, membersResult, quotesResult, sotmSummary] =
     await Promise.all([
       getAllBooks(),
       getVisibleGalleryAlbums(),
       getSquadMembers(),
       getSquadQuotes(),
+      getCurrentMonthSotmSummary(),
     ]);
 
   const books = booksResult.books;
@@ -55,6 +57,9 @@ export default async function HomePage() {
   const members = membersResult.members;
   const quotes = quotesResult.quotes;
   const latestQuote = quotes[0] ?? null;
+  const sotmWinner = sotmSummary.winner_id
+    ? (members.find((m) => m.id === sotmSummary.winner_id) ?? null)
+    : null;
   const featuredBooks = books.slice(0, 6);
   const featuredAlbums = albums.slice(0, 6);
 
@@ -421,6 +426,61 @@ export default async function HomePage() {
               </div>
             </Link>
           </div>
+
+          {/* SHIT OF THE MONTH SPOTLIGHT BANNER */}
+          <Link
+            href="/shit-of-the-month"
+            className="group relative mt-5 flex flex-col justify-between gap-4 overflow-hidden rounded-[26px] border border-[#f3cf82]/45 bg-gradient-to-r from-[#1e1a29] via-[#151825] to-[#1a1623] p-6 text-[#f5ebd8] shadow-2xl transition duration-300 hover:-translate-y-1 hover:border-[#f3cf82]/80 active:scale-[0.99] sm:flex-row sm:items-center"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#f3cf82]/15 blur-2xl"
+            />
+
+            <div className="relative z-10 flex items-center gap-4">
+              {sotmWinner ? (
+                <div className="relative h-16 w-16 shrink-0 rounded-full border-2 border-[#f3cf82] bg-[#141722] p-0.5 shadow-lg">
+                  <div className="h-full w-full overflow-hidden rounded-full">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={sotmWinner.avatar_url}
+                      alt={sotmWinner.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full border border-[#f3cf82] bg-[#171923] text-[#f3cf82]">
+                    <Crown className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+              ) : (
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#f3cf82]/45 bg-[#8c2332]/25 text-[#f3cf82] shadow-inner">
+                  <Crown className="h-7 w-7" />
+                </div>
+              )}
+
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[#d4a44c]">
+                  <Crown className="h-3 w-3" />
+                  Shit of the Month &middot; {sotmSummary.month_label}
+                </span>
+                <h3 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5ebd8]">
+                  {sotmWinner
+                    ? `Crowned: ${sotmWinner.name}`
+                    : `Rock, Paper, Scissors — Round ${sotmSummary.round_number}`}
+                </h3>
+                <p className="mt-0.5 font-serif text-xs text-[#c5b9a6] sm:text-sm">
+                  {sotmWinner
+                    ? "View the winning throws and the Hall of Crowns."
+                    : `${sotmSummary.submitted_count} of ${sotmSummary.contender_count} locked in — cast your secret throw!`}
+                </p>
+              </div>
+            </div>
+
+            <div className="relative z-10 inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-[#f3cf82]/45 bg-[#8c2332]/85 px-4 py-2 text-xs font-bold text-[#fff9ee] shadow-md sm:self-center">
+              <span>{sotmWinner ? "View Crown" : "Enter Arena"}</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+            </div>
+          </Link>
         </section>
 
         {/* ================================================================
@@ -560,6 +620,10 @@ export default async function HomePage() {
             <span className="text-[#d4a44c]/40">&#10022;</span>
             <Link href="/quotes" className="hover:text-[#f3cf82]">
               Shit Quotes
+            </Link>
+            <span className="text-[#d4a44c]/40">&#10022;</span>
+            <Link href="/shit-of-the-month" className="hover:text-[#f3cf82]">
+              Shit of the Month
             </Link>
             <span className="text-[#d4a44c]/40">&#10022;</span>
             <Link href="/members" className="hover:text-[#f3cf82]">
