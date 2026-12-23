@@ -1,13 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Crown, Images, Quote, Sparkles, Users } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { SiteNav } from "@/components/layout/SiteNav";
-import { getVisibleGalleryAlbums } from "@/lib/google-photos-shared";
-import { getAllBooks } from "@/lib/queries";
-import { getCurrentMonthSotmSummary } from "@/lib/sotm";
-import { getSquadMembers, getSquadQuotes } from "@/lib/squad";
-
-export const dynamic = "force-dynamic";
 
 function CornerFiligree({ className = "" }: { className?: string }) {
   return (
@@ -33,6 +27,19 @@ function CornerFiligree({ className = "" }: { className?: string }) {
   );
 }
 
+function OrnateDivider() {
+  return (
+    <div
+      aria-hidden="true"
+      className="my-4 flex items-center justify-center gap-3 text-[#d4a44c]"
+    >
+      <span className="h-px w-16 bg-gradient-to-r from-transparent to-[#d4a44c]/60 sm:w-24" />
+      <span className="text-[11px] tracking-[0.35em] opacity-85">&#10022;</span>
+      <span className="h-px w-16 bg-gradient-to-l from-transparent to-[#d4a44c]/60 sm:w-24" />
+    </div>
+  );
+}
+
 const EMBERS = [
   { left: "12%", top: "78%", size: "h-1.5 w-1.5", dur: "6.5s", delay: "0s" },
   { left: "26%", top: "64%", size: "h-1 w-1", dur: "8s", delay: "1.4s" },
@@ -42,27 +49,60 @@ const EMBERS = [
   { left: "77%", top: "48%", size: "h-1 w-1", dur: "9s", delay: "3.1s" },
 ];
 
-export default async function HomePage() {
-  const [booksResult, galleryResult, membersResult, quotesResult, sotmSummary] =
-    await Promise.all([
-      getAllBooks(),
-      getVisibleGalleryAlbums(),
-      getSquadMembers(),
-      getSquadQuotes(),
-      getCurrentMonthSotmSummary(),
-    ]);
+const SQUAD_COMMANDMENTS = [
+  {
+    numeral: "I",
+    title: "Never Snitch to the Parents",
+    text: "What unfolds among the three stays among the three; secrets shall never reach Mom or Dad.",
+  },
+  {
+    numeral: "II",
+    title: "Nothing Is Off the Record",
+    text: "Anything foolish, dramatic, or legendary spoken aloud belongs to the Squad forever.",
+  },
+  {
+    numeral: "III",
+    title: "Respect the Birth Order (Until You Don't)",
+    text: "The eldest claims wisdom, the youngest gets away with murder, and the middle survives purely on chaos.",
+  },
+  {
+    numeral: "IV",
+    title: "Defend the Banner",
+    text: "Inside the Squad, roasts are merciless; outside the Squad, the ranks stand united.",
+  },
+  {
+    numeral: "V",
+    title: "Respect the Crown",
+    text: "Whoever claims victory in Rock, Paper, Scissors rules the month—no rematches, no tears.",
+  },
+  {
+    numeral: "VI",
+    title: "Sign Peace Treaties in Food",
+    text: "No sibling argument is allowed to outlive a good meal; all grudges are settled with snacks or treats.",
+  },
+  {
+    numeral: "VII",
+    title: "Laugh First, Panic Second",
+    text: "Take nothing too seriously, embrace the absurdity, and document everything along the way.",
+  },
+  {
+    numeral: "VIII",
+    title: "Fight Like Rivals, Love Like Blood",
+    text: "Argue over the most pointless things imaginable, then act five minutes later like nothing ever happened.",
+  },
+  {
+    numeral: "IX",
+    title: "Show Up When It Counts",
+    text: "No matter the distance or the busy days, drop everything without question the moment one of us truly needs the other two.",
+  },
+  {
+    numeral: "X",
+    title: "Endure Through Every Era",
+    text: "Seasons change and years roll on, yet the Holy Shit Squad remains unbroken and eternal.",
+  },
+] as const;
 
-  const books = booksResult.books;
-  const albums = galleryResult.albums;
-  const members = membersResult.members;
-  const quotes = quotesResult.quotes;
-  const latestQuote = quotes[0] ?? null;
-  const sotmWinner = sotmSummary.winner_id
-    ? (members.find((m) => m.id === sotmSummary.winner_id) ?? null)
-    : null;
-  const featuredBooks = books.slice(0, 6);
-  const featuredAlbums = albums.slice(0, 6);
-
+export default function HomePage() {
   return (
     <div className="hero-tapestry-bg relative flex min-h-dvh flex-col overflow-x-hidden pb-20 text-[#f5ebd8] md:pb-0">
       {/* Subtle parchment grain overlay */}
@@ -75,9 +115,9 @@ export default async function HomePage() {
 
       <main className="relative z-10 flex-1">
         {/* ================================================================
-            SECTION 1: ILLUMINATED HERALDIC HERO SHOWCASE (Mobile-First)
+            SECTION 1: ILLUMINATED HERALDIC HERO
            ================================================================ */}
-        <section className="relative mx-auto max-w-5xl px-4 pb-10 pt-7 sm:px-6 sm:pb-16 sm:pt-12">
+        <section className="relative mx-auto max-w-5xl px-4 pb-10 pt-7 sm:px-6 sm:pb-14 sm:pt-12">
           {/* Floating golden embers */}
           <div
             aria-hidden="true"
@@ -147,7 +187,9 @@ export default async function HomePage() {
 
             <div className="mt-3.5 flex items-center justify-center gap-3 text-[#d4a44c]">
               <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#d4a44c]/70" />
-              <span className="text-xs tracking-[0.3em]">&#10022; &#10022; &#10022;</span>
+              <span className="text-xs tracking-[0.3em]">
+                &#10022; &#10022; &#10022;
+              </span>
               <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#d4a44c]/70" />
             </div>
 
@@ -155,438 +197,145 @@ export default async function HomePage() {
               Where chaotic legends are bound in ink, and unforgettable moments
               live forever in gilded frames.
             </p>
-
-            {/* Primary Mobile-First Action Buttons */}
-            <div className="mt-7 grid w-full max-w-md grid-cols-2 gap-3">
-              <Link
-                href="/books"
-                className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-2xl border border-[#e5b864]/45 bg-gradient-to-b from-[#a3293a] to-[#7d1d2b] px-4 py-3.5 text-sm font-semibold text-[#fff9ee] shadow-lg shadow-[#8c2332]/30 transition active:scale-[0.98] sm:text-base"
-              >
-                <BookOpen className="h-4 w-4 shrink-0 text-[#f3cf82]" />
-                <span>Shit Books</span>
-              </Link>
-
-              <Link
-                href="/gallery"
-                className="group inline-flex items-center justify-center gap-2 rounded-2xl border border-[#d4a44c]/45 bg-[#161a26]/90 px-4 py-3.5 text-sm font-semibold text-[#f3cf82] shadow-lg backdrop-blur-xs transition hover:border-[#f3cf82]/80 hover:bg-[#1d2232] active:scale-[0.98] sm:text-base"
-              >
-                <Images className="h-4 w-4 shrink-0 text-[#d4a44c]" />
-                <span>Shit Gallery</span>
-              </Link>
-            </div>
           </div>
         </section>
 
         {/* ================================================================
-            SECTION 2: TWO ILLUSTRATED REALM PORTALS (Books & Gallery)
+            SECTION 2: THE FOUNDING CHRONICLE
            ================================================================ */}
-        <section className="mx-auto max-w-5xl px-4 pb-12 sm:px-6 sm:pb-16">
-          <div className="mb-5 text-center">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#d4a44c]">
-              Choose Your Realm
-            </p>
-            <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5ebd8] sm:text-3xl">
-              Two Halls of the Squad
-            </h2>
-          </div>
+        <section className="mx-auto max-w-3xl px-4 pb-14 pt-2 sm:px-6 sm:pb-20">
+          <OrnateDivider />
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {/* REALM I: SHIT BOOKS PORTAL */}
-            <Link
-              href="/books"
-              className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#e2d3b5]/35 bg-gradient-to-br from-[#f7efe0] via-[#efe3cc] to-[#e4d2b2] p-6 text-[#241e1c] shadow-2xl transition duration-300 hover:-translate-y-1 active:scale-[0.99]"
-            >
-              {/* Subtle parchment corner ornament */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#8c2332]/10 blur-2xl"
-              />
-
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#8c2332] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#fdfbf7]">
-                    <BookOpen className="h-3 w-3" />
-                    Realm I
-                  </span>
-                  <span className="text-xs font-semibold text-[#6e645c]">
-                    {books.length} {books.length === 1 ? "Book" : "Books"}
-                  </span>
-                </div>
-
-                <h3 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold text-[#241e1c]">
-                  Shit Books
-                </h3>
-                <p className="mt-2 font-serif text-sm leading-relaxed text-[#574c44]">
-                  Step into the warm candlelit library. Turn real paper pages,
-                  read illustrated chapters, and leave your notes for the squad.
-                </p>
-
-                {/* Live Mini 3D Books Fan Preview */}
-                <div className="mt-6 flex items-end gap-3">
-                  {featuredBooks.length > 0 ? (
-                    featuredBooks.slice(0, 3).map((book, idx) => (
-                      <div
-                        key={book.id}
-                        className={`relative aspect-[2/3] w-16 overflow-hidden rounded-r-md rounded-l-[2px] border border-black/15 bg-[#d8cebc] shadow-md transition-transform duration-300 sm:w-20 ${
-                          idx === 0
-                            ? "-rotate-3 group-hover:-rotate-6"
-                            : idx === 1
-                              ? "z-10 -translate-y-1.5 group-hover:-translate-y-2.5"
-                              : "rotate-3 group-hover:rotate-6"
-                        }`}
-                      >
-                        <Image
-                          src={book.cover_image_url}
-                          alt={book.title}
-                          fill
-                          sizes="84px"
-                          className="object-cover"
-                        />
-                      </div>
-                    ))
-                  ) : (
-                    <div className="flex items-center gap-2 rounded-xl border border-[#d6c6a8] bg-[#fdfbf7]/75 px-3.5 py-2.5 text-xs font-serif italic text-[#6e645c]">
-                      <BookOpen className="h-4 w-4 text-[#8c2332]" />
-                      Fresh manuscripts awaiting the shelf
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-6 flex items-center justify-between border-t border-[#d6c6a8] pt-4 text-sm font-bold text-[#8c2332]">
-                <span>Enter the Library</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </div>
-            </Link>
-
-            {/* REALM II: SHIT GALLERY PORTAL */}
-            <Link
-              href="/gallery"
-              className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#d4a44c]/40 bg-gradient-to-br from-[#191d2b] via-[#131622] to-[#0d0f17] p-6 text-[#f5ebd8] shadow-2xl transition duration-300 hover:-translate-y-1 hover:border-[#d4a44c]/70 active:scale-[0.99]"
-            >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-[#d4a44c]/18 blur-2xl"
-              />
-
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a44c]/40 bg-[#d4a44c]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#f3cf82]">
-                    <Images className="h-3 w-3" />
-                    Realm II
-                  </span>
-                  <span className="text-xs font-semibold text-[#a99f91]">
-                    {albums.length} {albums.length === 1 ? "Album" : "Albums"}
-                  </span>
-                </div>
-
-                <h3 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold text-[#f5ebd8]">
-                  Shit Gallery
-                </h3>
-                <p className="mt-2 font-serif text-sm leading-relaxed text-[#bdb2a1]">
-                  Browse hand-picked photo and video albums straight from our
-                  adventures — framed in obsidian &amp; gold.
-                </p>
-
-                {/* Live Mini Polaroid / Gallery Stack Preview */}
-                <div className="mt-6 flex items-end gap-3">
-                  {featuredAlbums.length > 0 ? (
-                    featuredAlbums.slice(0, 3).map((album, idx) => (
-                      <div
-                        key={album.album_id}
-                        className={`relative aspect-square w-16 overflow-hidden rounded-xl border border-[#d4a44c]/40 bg-[#1f2435] shadow-lg transition-transform duration-300 sm:w-20 ${
-                          idx === 0
-                            ? "-rotate-3 group-hover:-rotate-6"
-                            : idx === 1
-                              ? "z-10 -translate-y-1.5 group-hover:-translate-y-2.5"
-                              : "rotate-3 group-hover:rotate-6"
-                        }`}
-                      >
-                        {album.cover_photo_base_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={`${album.cover_photo_base_url}=w220-h220-c`}
-                            alt={album.title}
-                            referrerPolicy="no-referrer"
-                            loading="lazy"
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-[#d4a44c]/50">
-                            <Images className="h-5 w-5" />
-                          </div>
-                        )}
-                      </div>
-                    ))
-                  ) : (
-                    <div className="flex items-center gap-2 rounded-xl border border-[#d4a44c]/25 bg-white/5 px-3.5 py-2.5 text-xs font-serif italic text-[#b5aa99]">
-                      <Images className="h-4 w-4 text-[#d4a44c]" />
-                      Curated photo &amp; video exhibits
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-6 flex items-center justify-between border-t border-[#d4a44c]/20 pt-4 text-sm font-bold text-[#f3cf82]">
-                <span>Explore the Gallery</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </div>
-            </Link>
-          </div>
-
-          {/* REALM III & IV: SHIT QUOTES & SHIT MEMBERS */}
-          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {/* SHIT QUOTES PORTAL */}
-            <Link
-              href="/quotes"
-              className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#d4a44c]/30 bg-gradient-to-br from-[#191c28] via-[#131620] to-[#0d0f17] p-6 text-[#f5ebd8] shadow-xl transition duration-300 hover:-translate-y-1 hover:border-[#d4a44c]/65 active:scale-[0.99]"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a44c]/35 bg-[#8c2332]/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#f3cf82]">
-                    <Quote className="h-3 w-3" />
-                    Hall of Quotes
-                  </span>
-                  <span className="text-xs font-semibold text-[#a99f91]">
-                    {quotes.length} {quotes.length === 1 ? "Quote" : "Quotes"}
-                  </span>
-                </div>
-
-                <h3 className="mt-4 font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5ebd8]">
-                  Shit Quotes
-                </h3>
-
-                {latestQuote ? (
-                  <div className="mt-3 rounded-2xl border border-[#d4a44c]/20 bg-white/[0.03] p-4">
-                    <p className="line-clamp-2 font-serif text-sm italic leading-relaxed text-[#efe5d3]">
-                      &ldquo;{latestQuote.quote}&rdquo;
-                    </p>
-                    <p className="mt-2 text-xs font-semibold text-[#f3cf82]">
-                      &mdash; {latestQuote.speaker_name}
-                    </p>
-                  </div>
-                ) : (
-                  <p className="mt-2 font-serif text-sm leading-relaxed text-[#bdb2a1]">
-                    Immortalize the funniest, most chaotic things said by the
-                    squad and everyone around us.
-                  </p>
-                )}
-              </div>
-
-              <div className="mt-5 flex items-center justify-between border-t border-[#d4a44c]/15 pt-4 text-sm font-bold text-[#f3cf82]">
-                <span>Read &amp; Add Quotes</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </div>
-            </Link>
-
-            {/* SHIT MEMBERS PORTAL */}
-            <Link
-              href="/members"
-              className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#d4a44c]/30 bg-gradient-to-br from-[#191c28] via-[#131620] to-[#0d0f17] p-6 text-[#f5ebd8] shadow-xl transition duration-300 hover:-translate-y-1 hover:border-[#d4a44c]/65 active:scale-[0.99]"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a44c]/35 bg-[#d4a44c]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#f3cf82]">
-                    <Users className="h-3 w-3" />
-                    The Trio
-                  </span>
-                  <span className="text-xs font-semibold text-[#a99f91]">
-                    3 Members
-                  </span>
-                </div>
-
-                <h3 className="mt-4 font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5ebd8]">
-                  Shit Members
-                </h3>
-                <p className="mt-1.5 font-serif text-sm leading-relaxed text-[#bdb2a1]">
-                  Elder Shit, Middle Shit, and Younger Shitty — view squad
-                  portraits and update your own profile pic.
-                </p>
-
-                <div className="mt-4 flex items-center -space-x-2.5">
-                  {members.map((member) => (
-                    <div
-                      key={member.id}
-                      className="h-12 w-12 overflow-hidden rounded-full border-2 border-[#d4a44c]/70 bg-[#141722] shadow-md transition-transform group-hover:scale-105"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={member.avatar_url}
-                        alt={member.name}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-5 flex items-center justify-between border-t border-[#d4a44c]/15 pt-4 text-sm font-bold text-[#f3cf82]">
-                <span>Meet the Squad</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </div>
-            </Link>
-          </div>
-
-          {/* SHIT OF THE MONTH SPOTLIGHT BANNER */}
-          <Link
-            href="/shit-of-the-month"
-            className="group relative mt-5 flex flex-col justify-between gap-4 overflow-hidden rounded-[26px] border border-[#f3cf82]/45 bg-gradient-to-r from-[#1e1a29] via-[#151825] to-[#1a1623] p-6 text-[#f5ebd8] shadow-2xl transition duration-300 hover:-translate-y-1 hover:border-[#f3cf82]/80 active:scale-[0.99] sm:flex-row sm:items-center"
-          >
+          <div className="relative mt-8 overflow-hidden rounded-[26px] border border-[#d4a44c]/25 bg-gradient-to-b from-[#151824]/80 via-[#10131d]/85 to-[#0d0f17]/90 px-6 py-8 shadow-2xl sm:px-10 sm:py-11">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#f3cf82]/15 blur-2xl"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f3cf82]/60 to-transparent"
             />
 
-            <div className="relative z-10 flex items-center gap-4">
-              {sotmWinner ? (
-                <div className="relative h-16 w-16 shrink-0 rounded-full border-2 border-[#f3cf82] bg-[#141722] p-0.5 shadow-lg">
-                  <div className="h-full w-full overflow-hidden rounded-full">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={sotmWinner.avatar_url}
-                      alt={sotmWinner.name}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full border border-[#f3cf82] bg-[#171923] text-[#f3cf82]">
-                    <Crown className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              ) : (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#f3cf82]/45 bg-[#8c2332]/25 text-[#f3cf82] shadow-inner">
-                  <Crown className="h-7 w-7" />
-                </div>
-              )}
-
-              <div>
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[#d4a44c]">
-                  <Crown className="h-3 w-3" />
-                  Shit of the Month &middot; {sotmSummary.month_label}
-                </span>
-                <h3 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5ebd8]">
-                  {sotmWinner
-                    ? `Crowned: ${sotmWinner.name}`
-                    : `Rock, Paper, Scissors — Round ${sotmSummary.round_number}`}
-                </h3>
-                <p className="mt-0.5 font-serif text-xs text-[#c5b9a6] sm:text-sm">
-                  {sotmWinner
-                    ? "View the winning throws and the Hall of Crowns."
-                    : `${sotmSummary.submitted_count} of ${sotmSummary.contender_count} locked in — cast your secret throw!`}
-                </p>
-              </div>
+            <div className="text-center">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#d4a44c]">
+                Est. in Chaos
+              </p>
+              <h2 className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5ebd8] sm:text-3xl">
+                The Founding Chronicle
+              </h2>
             </div>
 
-            <div className="relative z-10 inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-[#f3cf82]/45 bg-[#8c2332]/85 px-4 py-2 text-xs font-bold text-[#fff9ee] shadow-md sm:self-center">
-              <span>{sotmWinner ? "View Crown" : "Enter Arena"}</span>
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-            </div>
-          </Link>
+            <p className="mt-6 font-serif text-[15px] leading-[1.9] text-[#dcd2c0] sm:text-[17px] sm:leading-[1.95]">
+              <span className="gold-title-gradient float-left mr-3 mt-1 font-[family-name:var(--font-display)] text-5xl font-bold leading-[0.82] sm:text-6xl">
+                L
+              </span>
+              ong before these halls were built, three chaotic forces were drawn
+              together by fate, forging an alliance no rulebook could ever
+              contain. Bound not by discipline, but by laughter, stubbornness,
+              and gloriously questionable decisions, they turned ordinary days
+              into legends too wild to fade. Through reckless mischief,
+              late-night schemes, and flashes of unexpected brilliance, a name
+              was born—loud, unfiltered, and unmistakably theirs. Thus rose the
+              Holy Shit Squad: a sovereign order sworn to preserve every
+              chapter, every frame, and every reckless word spoken beneath its
+              banner. Empires crumble and eras pass, yet the Squad
+              endures—unapologetic, unbroken, and forever gilded in gold.
+            </p>
+          </div>
         </section>
 
         {/* ================================================================
-            SECTION 3: LIVE SWIPEABLE PREVIEW STRIPS (Books & Albums)
+            SECTION 3: THE TEN SQUAD COMMANDMENTS
            ================================================================ */}
-        {featuredBooks.length > 0 && (
-          <section className="mx-auto max-w-5xl pb-10 sm:pb-14">
-            <div className="mb-4 flex items-end justify-between px-4 sm:px-6">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#d4a44c]">
-                  Fresh Off the Press
-                </p>
-                <h2 className="mt-0.5 font-[family-name:var(--font-display)] text-xl font-bold text-[#f5ebd8] sm:text-2xl">
-                  Latest Shit Books
-                </h2>
-              </div>
-              <Link
-                href="/books"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#f3cf82] hover:underline"
-              >
-                View all
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+        <section className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 sm:pb-20">
+          <div className="relative overflow-hidden rounded-[28px] border border-[#d4a44c]/40 bg-gradient-to-b from-[#161a27]/95 via-[#11141f]/95 to-[#0d0f17]/95 p-6 shadow-2xl sm:p-10">
+            {/* Corner filigree matching the royal crest */}
+            <CornerFiligree className="pointer-events-none absolute left-2.5 top-2.5 opacity-80" />
+            <CornerFiligree className="pointer-events-none absolute right-2.5 top-2.5 rotate-90 opacity-80" />
+            <CornerFiligree className="pointer-events-none absolute bottom-2.5 right-2.5 rotate-180 opacity-80" />
+            <CornerFiligree className="pointer-events-none absolute bottom-2.5 left-2.5 -rotate-90 opacity-80" />
+
+            {/* Soft golden halo behind tablet header */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_top,rgba(212,164,76,0.14),transparent_70%)]"
+            />
+
+            <div className="relative z-10 text-center">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#d4a44c]">
+                The Sacred Laws
+              </p>
+              <h2 className="gold-title-gradient mt-1.5 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight sm:text-4xl">
+                The Squad Commandments
+              </h2>
+              <p className="mt-2 font-serif text-xs italic text-[#b5aa98] sm:text-sm">
+                Ten unbreakable laws carved in gold and upheld in chaos.
+              </p>
             </div>
 
-            <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:px-6">
-              {featuredBooks.map((book) => (
-                <Link
-                  key={book.id}
-                  href={`/book/${book.slug}`}
-                  className="group w-[132px] shrink-0 snap-start sm:w-[152px]"
+            <ol className="relative z-10 mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
+              {SQUAD_COMMANDMENTS.map((law) => (
+                <li
+                  key={law.numeral}
+                  className="flex items-start gap-4 rounded-2xl border border-[#d4a44c]/20 bg-[#0b0d14]/75 p-4 shadow-inner sm:p-5"
                 >
-                  <div className="pr-1.5">
-                    <div className="book-cover-3d relative aspect-[2/3] w-full overflow-hidden bg-[#26221e]">
-                      <Image
-                        src={book.cover_image_url}
-                        alt={book.title}
-                        fill
-                        sizes="152px"
-                        className="object-cover"
-                      />
-                    </div>
-                  </div>
-                  <p className="mt-2.5 line-clamp-2 font-[family-name:var(--font-display)] text-sm font-semibold leading-snug text-[#f5ebd8] transition-colors group-hover:text-[#f3cf82]">
-                    {book.title}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d4a44c]/45 bg-gradient-to-b from-[#8c2332]/35 to-[#181b26] font-[family-name:var(--font-display)] text-sm font-bold tracking-wider text-[#f3cf82] shadow-sm">
+                    {law.numeral}
+                  </span>
 
-        {featuredAlbums.length > 0 && (
-          <section className="mx-auto max-w-5xl pb-12 sm:pb-16">
-            <div className="mb-4 flex items-end justify-between px-4 sm:px-6">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#d4a44c]">
-                  From the Vault
-                </p>
-                <h2 className="mt-0.5 font-[family-name:var(--font-display)] text-xl font-bold text-[#f5ebd8] sm:text-2xl">
-                  Featured Albums
-                </h2>
+                  <div className="min-w-0">
+                    <h3 className="font-[family-name:var(--font-display)] text-base font-bold leading-snug text-[#f5ebd8] sm:text-[17px]">
+                      {law.title}
+                    </h3>
+                    <p className="mt-1.5 font-serif text-sm leading-relaxed text-[#bdb2a1]">
+                      {law.text}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* ================================================================
+            SECTION 4: THE ROYAL DECREE (WAX-SEAL CLOSING PLAQUE)
+           ================================================================ */}
+        <section className="mx-auto max-w-3xl px-4 pb-16 pt-4 sm:px-6 sm:pb-24">
+          <div className="relative">
+            {/* Embossed Crimson Wax Seal overlapping top edge */}
+            <div className="relative z-20 -mb-7 flex justify-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#f3cf82]/80 bg-gradient-to-b from-[#a8293b] to-[#6f1623] font-[family-name:var(--font-display)] text-xs font-bold tracking-[0.14em] text-[#fff6e3] shadow-[0_8px_24px_rgba(140,35,50,0.65)] ring-4 ring-[#0b0d14]">
+                HSS
               </div>
-              <Link
-                href="/gallery"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#f3cf82] hover:underline"
-              >
-                View all
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
             </div>
 
-            <div className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 sm:px-6">
-              {featuredAlbums.map((album) => (
-                <Link
-                  key={album.album_id}
-                  href={`/gallery/${encodeURIComponent(album.album_id)}`}
-                  className="group w-[150px] shrink-0 snap-start sm:w-[172px]"
-                >
-                  <div className="relative aspect-square overflow-hidden rounded-2xl border border-[#d4a44c]/30 bg-[#181b26] shadow-lg transition group-hover:border-[#d4a44c]/70">
-                    {album.cover_photo_base_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={`${album.cover_photo_base_url}=w420-h420-c`}
-                        alt={album.title}
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-[#6b655c]">
-                        <Images className="h-7 w-7" />
-                      </div>
-                    )}
-                    <span className="absolute bottom-2 right-2 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-[#f5ebd8] backdrop-blur-xs">
-                      {album.media_items_count}
-                    </span>
-                  </div>
-                  <p className="mt-2 line-clamp-1 font-[family-name:var(--font-display)] text-sm font-semibold text-[#f5ebd8] group-hover:text-[#f3cf82]">
-                    {album.title}
-                  </p>
-                </Link>
-              ))}
+            <div className="relative overflow-hidden rounded-[26px] border border-[#8c2332]/65 bg-gradient-to-b from-[#1a131b]/95 via-[#13141f]/95 to-[#0e1017]/95 px-6 pb-9 pt-12 text-center shadow-2xl sm:px-11 sm:pb-11 sm:pt-14">
+              {/* Inner hairline border */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-2.5 rounded-[18px] border border-[#d4a44c]/25"
+              />
+
+              <p className="relative z-10 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#d4a44c]">
+                By Order of the Squad
+              </p>
+              <h2 className="relative z-10 mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5ebd8] sm:text-3xl">
+                The Royal Decree
+              </h2>
+
+              <blockquote className="relative z-10 mx-auto mt-5 max-w-xl font-serif text-[15px] italic leading-[1.85] text-[#dfd5c3] sm:text-base">
+                &ldquo;Let it be known to all who cross this threshold: every
+                story bound within these walls, every memory framed in gold, and
+                every reckless word preserved herein forms the eternal legacy of
+                the Holy Shit Squad. Enter with humor, leave your dignity at the
+                gate, and remember—what is sealed in this chronicle stays in
+                this chronicle.&rdquo;
+              </blockquote>
+
+              <div className="relative z-10 mx-auto mt-6 h-px w-24 bg-gradient-to-r from-transparent via-[#d4a44c]/60 to-transparent" />
+
+              <p className="relative z-10 mt-4 font-[family-name:var(--font-display)] text-xs font-semibold tracking-[0.18em] uppercase text-[#f3cf82]">
+                Sealed by the Founding Three &middot; Holy Shit Squad
+              </p>
             </div>
-          </section>
-        )}
+          </div>
+        </section>
       </main>
 
       {/* ================================================================
